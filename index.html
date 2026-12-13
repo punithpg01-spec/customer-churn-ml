@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Churn Prediction</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d4ed8;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 9px;
+            text-align: center;
+        }
+
+        .high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            margin-top: 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 550px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 15px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📊 Customer Churn Prediction</h1>
+
+    <p class="subtitle">
+        Predict whether a customer is likely to leave a company.
+    </p>
+
+    <h3>Customer Information</h3>
+
+    <div class="form-grid">
+
+        <div>
+            <label>Customer Age</label>
+            <input type="number" id="age" value="25" min="18" max="100">
+        </div>
+
+        <div>
+            <label>Monthly Charges</label>
+            <input type="number" id="charges" value="50" min="0" max="1000">
+        </div>
+
+        <div>
+            <label>Tenure (Months)</label>
+            <input type="number" id="tenure" value="2" min="0" max="120">
+        </div>
+
+        <div>
+            <label>Support Calls</label>
+            <input type="number" id="calls" value="5" min="0" max="50">
+        </div>
+
+    </div>
+
+    <button onclick="predictChurn()">
+        Predict Customer Churn
+    </button>
+
+    <div id="result"></div>
+
+    <footer>
+        Built using Machine Learning, Python and JavaScript.
+    </footer>
+
+</div>
+
+<script>
+
+function predictChurn() {
+
+    const age = Number(document.getElementById("age").value);
+    const charges = Number(document.getElementById("charges").value);
+    const tenure = Number(document.getElementById("tenure").value);
+    const calls = Number(document.getElementById("calls").value);
+
+    if (
+        !Number.isFinite(age) || age < 18 || age > 100 ||
+        !Number.isFinite(charges) || charges < 0 || charges > 1000 ||
+        !Number.isFinite(tenure) || tenure < 0 || tenure > 120 ||
+        !Number.isFinite(calls) || calls < 0 || calls > 50
+    ) {
+        alert("Please enter valid customer details.");
+        return;
+    }
+
+    // Logistic Regression calculation
+    const z =
+        (-0.08393748 * age) +
+        (-0.30576401 * charges) +
+        (-0.08603351 * tenure) +
+        (0.02515721 * calls) +
+        23.95932464;
+
+    // Convert score into probability
+    const probability = 1 / (1 + Math.exp(-z));
+
+    const percentage = (probability * 100).toFixed(2);
+
+    const result = document.getElementById("result");
+
+    result.style.display = "block";
+
+    if (probability >= 0.5) {
+
+        result.className = "high";
+
+        result.innerHTML = `
+            <h2>⚠️ High Churn Risk</h2>
+            <h3>Churn Probability: ${percentage}%</h3>
+            <p>This customer is predicted to leave.</p>
+        `;
+
+    } else {
+
+        result.className = "low";
+
+        result.innerHTML = `
+            <h2>✅ Low Churn Risk</h2>
+            <h3>Churn Probability: ${percentage}%</h3>
+            <p>This customer is predicted to stay.</p>
+        `;
+    }
+}
+
+</script>
+
+</body>
+</html>
